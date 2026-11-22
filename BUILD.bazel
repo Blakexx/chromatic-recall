@@ -22,7 +22,7 @@ tree_test(
     name = "ruff",
     size = "small",
     cmd = ["ruff", "check", "--select", "E,F,UP,B,SIM,I,C4", "--line-length", "127", "--target-version", "py310",
-           "chromatic_recall/__init__.py", "chromatic_recall/best_checkpoint.py", "chromatic_recall/data",
+           "chromatic_recall/__init__.py", "chromatic_recall/best_checkpoint.py", "chromatic_recall/data", "chromatic_recall/launch.py",
            "chromatic_recall/mixers", "chromatic_recall/test_tasks.py"],
     data = [":tree"],
 )
