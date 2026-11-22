@@ -6,7 +6,7 @@ import numpy as np
 import seaborn as sns
 import matplotlib.pyplot as plt
 
-from zoology.analysis.utils import fetch_wandb_runs
+from chromatic_recall.analysis.utils import fetch_wandb_runs
 
 def plot(
     df: pd.DataFrame,

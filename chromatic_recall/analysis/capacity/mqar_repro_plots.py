@@ -6,7 +6,7 @@ import numpy as np
 import seaborn as sns
 import matplotlib.pyplot as plt
 
-from zoology.analysis.utils import fetch_wandb_runs
+from chromatic_recall.analysis.utils import fetch_wandb_runs
 
 
 model2color = {
@@ -90,6 +90,7 @@ def _mapped_palette(base_palette: dict, replacements: dict) -> dict:
 
 def plot(
     df: pd.DataFrame,
+    title: str,
     metric: str="valid/accuracy",
 ):
 
@@ -100,28 +101,17 @@ def plot(
 
     # upper case the model names first letter
     plot_df["model.name"] = plot_df["model.name"].str.capitalize()
-    # replace "-" and "_" with " "
     plot_df["model.name"] = plot_df["model.name"].str.replace("-", " ")
-    plot_df["model.name"] = plot_df["model.name"].str.replace("_", " ")
-    # replace model column name with "Model"
     plot_df["Model"] = _apply_name_replacements(plot_df["model.name"])
-
-    # (06/05) adjust the state sizes for rwkv v7
-    rwkv_mask = (plot_df["Model"] == "Rwkv7")
-    rwkv_mask_128 = (plot_df["Model"] == "Rwkv7") & (plot_df["model.d_model"] == 128)
-    rwkv_mask_256 = (plot_df["Model"] == "Rwkv7") & (plot_df["model.d_model"] == 256)
-    print(plot_df[['Model', 'state_size', 'model.d_model']][rwkv_mask_128 | rwkv_mask_256])
-    plot_df.loc[rwkv_mask_128, "state_size"] /= 4
-    plot_df.loc[rwkv_mask_256, "state_size"] /= 16
-    print(plot_df[['Model', 'state_size', 'model.d_model']][rwkv_mask])
 
     palette = _mapped_palette(model2color, name_replacements)
 
-    # exclude models in list
-    list_to_exclude = ["Mamba", "RWKV-7", "GLA"]
-    plot_df = plot_df[~plot_df["Model"].isin(list_to_exclude)]
-    filtered_order = [o for o in graph_order if o not in list_to_exclude]
-    palette = {k: v for k, v in palette.items() if k not in list_to_exclude}
+    # list to include
+    list_to_include = plot_df["Model"].unique()
+    list_to_include = [o for o in list_to_include if o != "Sliding Window"]
+    plot_df = plot_df[plot_df["Model"].isin(list_to_include)]
+    filtered_order = [o for o in graph_order if o in list_to_include]
+    palette = {k: v for k, v in palette.items() if k in list_to_include}
 
     # sns.set_theme(style="whitegrid")
     g = sns.relplot(
@@ -144,83 +134,87 @@ def plot(
     ax = g.ax
     ax.set_xlabel("State Size (log scale)", fontsize=16)
     ax.set_ylabel("Recall Accuracy", fontsize=16)
+    # set min and max y to 0 and 1
+    # ax.set_ylim(0, 1.)
     if g._legend is not None:
         g._legend.set_title("Model", prop={"size": 16})
+    # label the point with the d_model
+    for i, row in plot_df.iterrows():
+        ax.text(row["state_size"], row[metric], row["model.d_model"], fontsize=12, ha="right", va="bottom")
     #title
-    ax.set_title("MQAR (Standard)", fontsize=16)
+    loss = "CE" if "ce" in title else "MSE"
+    project = "1d" if "1d" in title else "2d"
+    ax.set_title(f"Stacked MQAR - {loss} loss, d_model={project} x embed_dim", fontsize=16)
 
 
     ax = g.ax
 
-    # --- Find the leftmost point (smallest state_size) with accuracy near 1.0 ---
-    # tweak tolerance if needed (here: >= 0.99 accuracy)
-    point = plot_df.loc[
-        plot_df[metric] >= 0.99, ["state_size", metric]
-    ].sort_values("state_size").iloc[0]
+    try:
+        # --- Find the leftmost point (smallest state_size) with accuracy near 1.0 ---
+        # tweak tolerance if needed (here: >= 0.99 accuracy)
+        point = plot_df.loc[
+            plot_df[metric] >= 0.99, ["state_size", metric]
+        ].sort_values("state_size").iloc[0]
 
-    x_val, y_val = point["state_size"], point[metric]
+        x_val, y_val = point["state_size"], point[metric]
 
-    # --- Draw vertical dashed line ---
-    ax.axvline(
-        x=x_val,
-        ymin=0, ymax=y_val,  # scale 0–1 relative to axis
-        linestyle="--",
-        color="black",
-        linewidth=1,
-    )
-
+        # --- Draw vertical dashed line ---
+        ax.axvline(
+            x=x_val,
+            ymin=0, ymax=y_val,  # scale 0–1 relative to axis
+            linestyle="--",
+            color="black",
+            linewidth=1,
+        )
+    except Exception as e:
+        pass
 
 
 # You can find the "default-2025..." tags in the wandb UI under the "launch_id" key for a run. 
 # Each sweep you launch (with an experiments config file) will have a shared launch_id. 
-# NOTE: The "project_name" is the name of the wandb project!
 if __name__ == "__main__" :
     df = fetch_wandb_runs(
         launch_id=[
-            "default-2024-02-09-05-44-06",
-            "default-2024-02-09-14-59-58",
-            "default-2024-12-28-14-12-35",
-        ], 
-        project_name="zoology"
-    )
+            # original mqar
+            # "default-2024-02-09-05-44-06",
+            # "default-2024-02-09-14-59-58",
+            # "default-2024-12-28-14-12-35",
 
-    df2 = fetch_wandb_runs(
-        launch_id=[
-            # Adding RWKV-v7
-            "default-2025-03-04-16-43-26",
-            "default-2025-03-04-15-55-12",
-            "default-2025-03-04-15-11-23"
+            # m01d11y26
+            # "default-2026-01-11-12-13-16", # mqar repro. 
+            # "default-2026-01-11-12-18-49", # mqar-random-false repro.
+            # "default-2026-01-11-12-38-22", # mqar-random-false spherical-emb learnable.
+            # "default-2026-01-11-13-30-08", # mqar-continuous spherical-emb non-learnable.
 
-            # Adding NSA
-            "default-2025-03-06-11-46-30",
+            # "default-2026-01-11-20-28-03", # mqar-continuous spherical-emb non-learnable. 2xd.
+            # "default-2026-01-11-20-41-52", # mqar-continuous spherical-emb non-learnable. 2xd. No conv.
+            # "default-2026-01-11-20-48-55", # mqar-continuous spherical-emb non-learnable. 2xd. MSE loss.
+            # "default-2026-01-11-20-49-18", # mqar-continuous spherical-emb non-learnable. 2xd. MSE loss. No conv.
 
-            # Adding DeltaNet
-            "default-2025-03-05-14-30-11",
-            "default-2025-03-05-14-07-18",
-            "default-2025-03-05-14-59-58",
+            # "default-2026-01-11-21-28-47", # mqar-continuous spherical-emb non-learnable. 2xd. Temp 10.0.  
+            # "default-2026-01-11-21-30-50", # mqar-continuous spherical-emb non-learnable. 2xd. Temp 1.0. Heads 2.
+            # "default-2026-01-11-21-58-29", # mqar-continuous spherical-emb non-learnable. 2xd. Temp 1.0. Heads 2. Layers 1.
+            # "default-2026-01-11-22-16-15", # mqar-continuous spherical-emb non-learnable. 2xd. Temp 1.0. Heads 2. Layers 1. No conv. Add Posenc.
+            # "default-2026-01-11-22-29-44", # mqar-continuous spherical-emb non-learnable. 2xd. Temp 1.0. Heads 2. Layers 1. No conv. Add Posenc. Torch eye.
+            # "default-2026-01-11-22-59-12", # mqar-continuous spherical-emb non-learnable. 2xd. Temp 1.0. Heads 2. Layers 1. Torch eye. Adjust data.
+            # "default-2026-01-11-23-18-47" # 1 layer, continuous, no 2d model.
 
-            # Adding Gated DeltaNet
-            "default-2025-03-05-16-20-42",
-            "default-2025-03-05-16-41-32",
+            # sweep across models.
+            # "default-2026-01-12-00-24-40", # CE; 2x.
+            # "default-2026-01-12-00-23-46", # MSE; 2x.
+            "default-2026-01-12-00-21-50", # CE; 1x.
+            # "default-2026-01-12-00-21-06", # MSE; 1x.
 
-            # Adding Gated Linear Attention (GLA)
-            "default-2025-03-05-16-01-15",
-
-            # Adding TTT Linear
-            "default-2026-01-09-20-46-16",
-            # Adding TTT MLP
-            "default-2026-01-09-22-37-36",
         ], 
         project_name="0325_zoology"
     )
 
-    # add the new runs to the df
-    df = pd.concat([df, df2]).reset_index(drop=True)
+    title = "loss=ce_proj=1d_stackedMQAR"
 
-    plot(df=df)
+    plot(df=df, title=title)
 
     # save in high resolution
-    plt.savefig("results.png", dpi=300, bbox_inches="tight")
-    print("results.png")
+    plt.savefig(f"{title}.png", dpi=300, bbox_inches="tight")
+    print(f"Saved: {title}.png")
 
 

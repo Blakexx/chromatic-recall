@@ -85,7 +85,7 @@ the reserved pair at all. `fsla_bench.mqar.graph_analysis --task presence` print
 and defines the collapse threshold above it.
 
 THE DEMAND IS MEASURED, NEVER ASSUMED, on the same terms as `graph_recall`: every segment solves its
-own realized union graph (`zoology.data.graph_chi.solve_chi`, with a verified clique and a verified
+own realized union graph (`chromatic_recall.data.graph_chi.solve_chi`, with a verified clique and a verified
 coloring) and stamps `graph_nodes / graph_edges / graph_demand_lower / graph_demand_upper /
 graph_demand_exact / graph_predicted_N` into `DataSegment.slices`. Because the drawn subset varies,
 union completeness is a property of the SAMPLE rather than of the knob -- a segment with too few
@@ -106,8 +106,8 @@ import numpy as np
 import torch
 
 from zoology.config import DataSegmentConfig
-from zoology.data.graph_chi import verify_construction
-from zoology.data.graph_recall import _distinct_per_row, demand_bounds, realized_graph
+from chromatic_recall.data.graph_chi import verify_construction
+from chromatic_recall.data.graph_recall import _distinct_per_row, demand_bounds, realized_graph
 from zoology.data.utils import DataSegment
 
 #: Bump when the DRAW SEQUENCE or the token layout changes. Participates in the on-disk cache key.

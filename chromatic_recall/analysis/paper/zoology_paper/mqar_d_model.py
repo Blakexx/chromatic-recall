@@ -6,34 +6,30 @@ import numpy as np
 import seaborn as sns
 import matplotlib.pyplot as plt
 
-from zoology.analysis.utils import fetch_wandb_runs
+from chromatic_recall.analysis.utils import fetch_wandb_runs
+
+
+
 
 def plot(
     df: pd.DataFrame,
     max_seq_len: int = 512,
-    data_key="data.input_seq_len",
-    model_key="model.sequence_mixer.1.name",
-    x_lab="Sequence Length",
 ):
     
     plot_df = df.groupby([
-        model_key,
+        "model.sequence_mixer.name",
         "model.d_model",
-        data_key,
+        "data.input_seq_len",
     ])["valid/accuracy"].max().reset_index()
 
     run_dir = "/var/cr05_data/sim_data/code/petting-zoo/"
-
-    # remove nan 'valid/accuracy' 
-    plot_df = plot_df[~plot_df["valid/accuracy"].isna()] 
-    
     sns.set_theme(style="whitegrid")
     g = sns.relplot(
-        data=plot_df[plot_df[data_key] <= max_seq_len],
+        data=plot_df[plot_df["data.input_seq_len"] <= max_seq_len],
         y="valid/accuracy",
-        col=data_key,
+        col="data.input_seq_len",
         x="model.d_model",
-        hue=model_key,
+        hue="model.sequence_mixer.name",
         kind="line",
         marker="o",
         height=2.25,
@@ -53,27 +49,23 @@ def plot(
         ax.set_yticks(y_ticks)
 
     for ax, title in zip(g.axes.flat, g.col_names):
-        ax.set_title(f"{x_lab}: {title}")
+        ax.set_title(f"Sequence Length: {title}")
 
 
 if __name__ == "__main__" :
-    experiment = 'num_kvs'
-
-    launch_ids = [
-        "default-2024-01-27-01-29-54"
-
-    ]
-    
-    
     df = fetch_wandb_runs(
-        launch_id=launch_ids, 
+        launch_id=[
+            "default-2023-10-25-22-20-38", 
+            "default-2023-10-26-19-09-31",
+            "default-2023-10-27-04-13-56",
+            "default-2023-10-29-17-31-26",
+            "default-2023-11-12-00-31-44",
+            "default-2023-11-13-00-31-15",
+            "default-2023-11-13-00-42-27"
+        ], 
         project_name="zoology"
     )
-    breakpoint()
 
-
-    # plot(df=df, max_seq_len=1024, data_key=x_key, model_key=model_key, x_lab=x_lab)
-    # print(f"Length of DF = {len(df)}")
-    # output_file = f"results_{experiment}.png"
-    # print(f"{output_file}")
-    # plt.savefig(output_file)
+    df["data.input_seq_len"] = df["data.input_seq_len"].fillna(df["data.0.input_seq_len"])
+    plot(df=df, max_seq_len=1024)
+    plt.savefig("results.pdf")

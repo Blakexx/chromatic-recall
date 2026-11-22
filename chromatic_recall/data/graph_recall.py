@@ -129,7 +129,7 @@ train segment and a 1k-example test segment of one cell legitimately carry diffe
 are stamped and both are true; averaging them or quoting the train one for the test slice would not
 be.
 
-The demand is SOLVED, by `zoology.data.graph_chi.solve_chi`, which returns `[lower, upper]` plus the
+The demand is SOLVED, by `chromatic_recall.data.graph_chi.solve_chi`, which returns `[lower, upper]` plus the
 argument that produced it and the certificates that make it checkable (a verified clique for the
 lower bound, a verified proper coloring for the upper). It recognizes each construction's structure
 and proves the answer where a proof exists -- `complete` as disjoint cliques, `clustered` as complete
@@ -163,7 +163,7 @@ import numpy as np
 import torch
 
 from zoology.config import DataSegmentConfig
-from zoology.data.graph_chi import verify_construction
+from chromatic_recall.data.graph_chi import verify_construction
 from zoology.data.utils import DataSegment
 
 #: Bump when the DRAW SEQUENCE or the token layout changes. Participates in the on-disk cache key.
@@ -240,7 +240,7 @@ def _distinct_per_row(rng, n_rows, universe, k, chunk=8192):
 
     The argsort-of-random-keys identity for a per-row `np.random.choice(replace=False)`, chunked so
     the transient key matrix stays bounded. Byte-identical in form to
-    `zoology.data.cue_consistency._distinct_per_row`."""
+    `chromatic_recall.data.cue_consistency._distinct_per_row`."""
     if k > universe:
         raise ValueError(f"cannot draw {k} distinct values from a universe of {universe}")
     out = np.empty((n_rows, k), dtype=np.int64)
@@ -320,7 +320,7 @@ def demand_bounds(groups: np.ndarray, enforced: np.ndarray | None = None) -> dic
 
     Returns `{nodes, edges, lower, upper, exact, method}` where `lower <= chi <= upper`, `exact` says
     the interval collapsed and `method` names the argument that produced it. The solving is
-    `zoology.data.graph_chi.solve_chi` -- a separate module because it is a general graph question
+    `chromatic_recall.data.graph_chi.solve_chi` -- a separate module because it is a general graph question
     with its own certificates and its own proof obligations, and because the analysis side
     (`fsla_bench.mqar.graph_analysis`) asks it the same question about the same graphs.
 
@@ -329,7 +329,7 @@ def demand_bounds(groups: np.ndarray, enforced: np.ndarray | None = None) -> dic
     make about itself. A conflict group is a clique by construction, so `max |group|` is a free
     lower bound and is passed to the solver as a floor.
     """
-    from zoology.data.graph_chi import solve_chi
+    from chromatic_recall.data.graph_chi import solve_chi
 
     nodes, adj = realized_graph(groups, enforced)
     if len(nodes) == 0:

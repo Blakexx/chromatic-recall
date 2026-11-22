@@ -6,38 +6,31 @@ import numpy as np
 import seaborn as sns
 import matplotlib.pyplot as plt
 
-from zoology.analysis.utils import fetch_wandb_runs
+from chromatic_recall.analysis.utils import fetch_wandb_runs
 
 
-model_tag_2_name = {
-    "zoology.mixers.based.Based": "Linear Attn.",
-}
+
 
 def plot(
     df: pd.DataFrame,
     max_seq_len: int = 512,
 ):
-    
+    seq_len_key = "data.train_configs.0.input_seq_len"
+
     plot_df = df.groupby([
         "model.sequence_mixer.name",
         "model.d_model",
-        "data.input_seq_len",
-        "model.sequence_mixer.kwargs.feature_dim",
-        "model.sequence_mixer.kwargs.num_key_value_heads",
+        seq_len_key
     ])["valid/accuracy"].max().reset_index()
+    breakpoint()
 
-    # Convert "model.sequence_mixer.name" to human-readable names
-    plot_df['model'] = plot_df['model.sequence_mixer.name'].map(model_tag_2_name) + " (K=" + plot_df['model.sequence_mixer.kwargs.feature_dim'].astype(str) + ")"  + " (H=" + plot_df['model.sequence_mixer.kwargs.num_key_value_heads'].astype(str) + ")"
-
-
-    run_dir = "/var/cr05_data/sim_data/code/clean/zoology/"
     sns.set_theme(style="whitegrid")
     g = sns.relplot(
-        data=plot_df[plot_df["data.input_seq_len"] <= max_seq_len],
+        data=plot_df[plot_df[seq_len_key] <= max_seq_len],
         y="valid/accuracy",
-        col="data.input_seq_len",
+        col=seq_len_key,
         x="model.d_model",
-        hue="model",
+        hue="model.sequence_mixer.name",
         kind="line",
         marker="o",
         height=2.25,
@@ -48,7 +41,6 @@ def plot(
     # Set custom x-ticks
     ticks = [64, 128, 256, 512] # Modify this list as needed
     for ax in g.axes.flat:
-        ax.set_xticks([], minor=True)
         ax.set_xticks(ticks)
         ax.get_xaxis().set_major_formatter(plt.ScalarFormatter()) # This will keep the tick labels as integers rather than in scientific notation
 
@@ -64,22 +56,21 @@ def plot(
 if __name__ == "__main__" :
     df = fetch_wandb_runs(
         launch_id=[
-            # "default-2024-01-22-09-42-49",
+            # "default-2023-10-25-22-20-38", 
+            # "default-2023-10-26-19-09-31",
+            # "default-2023-10-27-04-13-56",
+            # "default-2023-10-29-17-31-26",
+            # "default-2023-11-12-00-31-44",
+            # "default-2023-11-13-00-31-15",
+            # "default-2023-11-13-00-42-27"
 
-            # 4 layers
-            "default-2024-01-22-20-47-22",
-            "default-2024-01-23-17-55-32",
-            "default-2024-01-23-18-10-38",
-            "default-2024-01-23-17-49-04",
-            "default-2024-01-23-21-07-35",
-            "default-2024-01-24-09-09-09",
+            # "default-2024-02-08-20-16-21"
+            # "default-2024-02-08-23-04-42"
+            "default-2024-02-09-04-36-18"
         ], 
         project_name="zoology"
     )
 
-    print(f"Found {len(df)} runs")
-
-    # breakpoint()
-
+    # df["data.input_seq_len"] = df["data.input_seq_len"].fillna(df["data.0.input_seq_len"])
     plot(df=df, max_seq_len=1024)
     plt.savefig("results.png")

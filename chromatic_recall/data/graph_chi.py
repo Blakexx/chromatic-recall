@@ -1,6 +1,6 @@
 """THE CHI SOLVER — the chromatic number of a realized co-occurrence graph, with certificates.
 
-Built 2026-08-02, alongside `zoology.data.graph_recall`. The graph-recall instrument sweeps a
+Built 2026-08-02, alongside `chromatic_recall.data.graph_recall`. The graph-recall instrument sweeps a
 DEMAND, and the demand is a chromatic number; a benchmark that sweeps a quantity it cannot compute
 is sweeping a knob, not a quantity. This module computes it, says HOW it computed it, and hands back
 the certificates that make the answer checkable.

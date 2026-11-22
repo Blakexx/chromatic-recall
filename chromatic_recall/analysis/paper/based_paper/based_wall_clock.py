@@ -7,7 +7,7 @@
 import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
-from zoology.analysis.utils import fetch_wandb_runs
+from chromatic_recall.analysis.utils import fetch_wandb_runs
 
 import time
 import torch
