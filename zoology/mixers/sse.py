@@ -1,6 +1,6 @@
 """Faithful standalone SSE (Sparse State Expansion), arXiv 2507.16577 (Pan et al., 2025).
 
-COMPLETELY independent of rola.py — clean-room from the paper's Eqs 9-14 + §4.1/§4.2/App. B-C,
+COMPLETELY independent of fsla.py — clean-room from the paper's Eqs 9-14 + §4.1/§4.2/App. B-C,
 revised after an independent adversarial transcription review (2026-06-10):
   * Gate is PER-TOKEN (e_t ∈ R^N shared across heads — App. B algorithms take E ∈ R^{L×N}).
   * The always-selected partition is a SEPARATE (N+1)-th shared partition OUTSIDE the gate:

@@ -151,7 +151,7 @@ verification path, and the clique lower bound is exact by construction rather th
 DETERMINISM. Every draw comes from an `np.random.default_rng(seed)` stream local to the call -- never
 `np.random.seed` (global numpy) and never an unseeded `torch.randint` (global torch). Both of those
 were live bugs in `multiquery_ar` until 2026-08-02; see its "DETERMINISM" docstring section and
-`rola_bench/test_mqar_determinism.py`. `gen_version` is a plain pydantic field, so it participates in
+`fsla_bench/test_mqar_determinism.py`. `gen_version` is a plain pydantic field, so it participates in
 `model_dump()` and therefore in the on-disk cache key (`zoology/data/utils.py`) -- bumping it
 invalidates stale caches without deleting anyone's files.
 """
@@ -322,7 +322,7 @@ def demand_bounds(groups: np.ndarray, enforced: np.ndarray | None = None) -> dic
     the interval collapsed and `method` names the argument that produced it. The solving is
     `zoology.data.graph_chi.solve_chi` -- a separate module because it is a general graph question
     with its own certificates and its own proof obligations, and because the analysis side
-    (`rola_bench.mqar.graph_analysis`) asks it the same question about the same graphs.
+    (`fsla_bench.mqar.graph_analysis`) asks it the same question about the same graphs.
 
     Computing chi is NP-hard in general, so the interval is the honest object and exactness is a
     derived FACT about a particular realized graph -- never a claim the construction is allowed to
@@ -695,7 +695,7 @@ def stamp(ep: GraphEpisodes) -> dict:
             # `graph_predicted_N` is the STATE COUNT the theory predicts this cell needs: the solved
             # demand when it is exact, and the interval's midpoint-free spelling "lo-hi" when it is
             # not. It is the quantity the grid's measured collapse threshold is compared against
-            # (`rola_bench.mqar.graph_analysis`), which is why it is stamped as its own field rather
+            # (`fsla_bench.mqar.graph_analysis`), which is why it is stamped as its own field rather
             # than left to be re-derived from the bounds by whoever plots them.
             "graph_predicted_N": (str(d["lower"]) if d["exact"]
                                   else f"{d['lower']}-{d['upper']}"),

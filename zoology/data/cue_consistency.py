@@ -1,7 +1,7 @@
 """CUE-CONSISTENCY MQAR — the data instrument for the capacity theory's ADDRESS-AGREEMENT boundary.
 
 Built 2026-08-02 (Phase 2). This is the generator the paper's second named boundary needs and that
-`rola-bench` did not have (Phase 1 findings §7 item 1, audit §4.1 item 2).
+`fsla-bench` did not have (Phase 1 findings §7 item 1, audit §4.1 item 2).
 
 THE THEORY IT INSTRUMENTS. Write `addr_w` / `addr_r` for the addresses the write and read sides of a
 routed memory assign. A retrieval contract sending a query symbol `u` to the stored symbol `pi(u)` is

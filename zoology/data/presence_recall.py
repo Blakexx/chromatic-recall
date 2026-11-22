@@ -81,7 +81,7 @@ positions; a boolean target is expressed exactly by reserving two ids (`PRESENT 
 INPUT, so there is nothing to copy. This is the least-invasive correct form: it needs no change to
 `train.py`, to the model or to the metric. THE CHANCE LINE IS 0.5 -- the best label-free predictor of
 a ~50/50 balance -- and an untrained model sits BELOW it, since it must first learn to answer inside
-the reserved pair at all. `rola_bench.mqar.graph_analysis --task presence` prints the line explicitly
+the reserved pair at all. `fsla_bench.mqar.graph_analysis --task presence` prints the line explicitly
 and defines the collapse threshold above it.
 
 THE DEMAND IS MEASURED, NEVER ASSUMED, on the same terms as `graph_recall`: every segment solves its
