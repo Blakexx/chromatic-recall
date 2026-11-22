@@ -52,3 +52,7 @@ pip install ".[analysis]"
 
 `experiments/` configs from the June 2026 RoLA work live in the git history only (they target mixers that have been
 removed); the June result files are not in this repository.
+
+Note: upstream zoology's `setup.py` at the pinned commit installs only the top-level `zoology` package, so a plain
+(non-editable) install lacks `zoology.data`; use an editable install of a zoology checkout, or a zoology that carries
+the `install-all-packages` change.
