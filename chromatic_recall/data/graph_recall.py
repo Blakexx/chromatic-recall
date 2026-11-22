@@ -161,10 +161,10 @@ from typing import Literal
 
 import numpy as np
 import torch
-
 from zoology.config import DataSegmentConfig
-from chromatic_recall.data.graph_chi import verify_construction
 from zoology.data.utils import DataSegment
+
+from chromatic_recall.data.graph_chi import verify_construction
 
 #: Bump when the DRAW SEQUENCE or the token layout changes. Participates in the on-disk cache key.
 GRAPH_RECALL_GEN_VERSION = 1
@@ -333,14 +333,14 @@ def demand_bounds(groups: np.ndarray, enforced: np.ndarray | None = None) -> dic
 
     nodes, adj = realized_graph(groups, enforced)
     if len(nodes) == 0:
-        return dict(nodes=0, edges=0, lower=0, upper=0, exact=True, method="empty")
+        return {"nodes": 0, "edges": 0, "lower": 0, "upper": 0, "exact": True, "method": "empty"}
     res = solve_chi(adj)
     lower = int(res["lower"])
     if enforced is None:            # a conflict group is a clique, so its size is a free bound
         lower = max(lower, int((groups >= 0).sum(-1).max()))
-    return dict(nodes=int(len(nodes)), edges=int(adj.sum() // 2), lower=lower,
-                upper=int(res["upper"]), exact=bool(lower == int(res["upper"])),
-                method=res["method"])
+    return {"nodes": int(len(nodes)), "edges": int(adj.sum() // 2), "lower": lower,
+                "upper": int(res["upper"]), "exact": bool(lower == int(res["upper"])),
+                "method": res["method"]}
 
 
 # =================================================================== the constructions
@@ -649,14 +649,14 @@ def build_episodes(
     # layout, and no write can follow it.
     _assert_separation(write_key, write_slot, query_target_key, query_slot, min_separation)
 
-    meta = dict(construction=construction, demand=demand, keys_per_class=keys_per_class,
-                births=b, long_lived=long_lived, pool_size=n_keys if construction == "reuse" else 0,
-                zipf_a=zipf_a, power_a=power_a, input_seq_len=input_seq_len, vocab_size=vocab_size,
-                event_slots=slots, events=events, key_pool_size=n_keys,
-                contract_fraction=contract_fraction, cue_permutation=cue_permutation,
-                min_separation=min_separation,
-                queries_per_sequence=queries_per_sequence, split=split,
-                covered_classes=max(1, int(round(contract_fraction * (b or demand)))))
+    meta = {"construction": construction, "demand": demand, "keys_per_class": keys_per_class,
+                "births": b, "long_lived": long_lived, "pool_size": n_keys if construction == "reuse" else 0,
+                "zipf_a": zipf_a, "power_a": power_a, "input_seq_len": input_seq_len, "vocab_size": vocab_size,
+                "event_slots": slots, "events": events, "key_pool_size": n_keys,
+                "contract_fraction": contract_fraction, "cue_permutation": cue_permutation,
+                "min_separation": min_separation,
+                "queries_per_sequence": queries_per_sequence, "split": split,
+                "covered_classes": max(1, int(round(contract_fraction * (b or demand))))}
     return GraphEpisodes(write_key=write_key, write_value=write_value, write_slot=write_slot,
                          query_key=query_key, query_value=query_value, query_slot=query_slot,
                          query_target_key=query_target_key, groups=groups, key_pool=key_pool,
@@ -763,9 +763,9 @@ def graph_recall(
     # on the dataset path, rather than discovered as an unexplained curve. `build_episodes` +
     # `demand_bounds` remain ungated, so analysis and the gates can measure any graph they like.
     if marks["graph_contract_full"]:
-        verify_construction(construction, dict(demand=demand), dict(
-            lower=marks["graph_demand_lower"], upper=marks["graph_demand_upper"],
-            exact=marks["graph_demand_exact"], method=marks["graph_demand_method"]))
+        verify_construction(construction, {"demand": demand}, {
+            "lower": marks["graph_demand_lower"], "upper": marks["graph_demand_upper"],
+            "exact": marks["graph_demand_exact"], "method": marks["graph_demand_method"]})
     else:
         # LOUDLY NOTED, per the contract rule: under a partial contract the stamped demand is the
         # chi of the INDUCED (demanded-apart) subgraph, which is a different and smaller number than

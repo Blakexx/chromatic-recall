@@ -44,9 +44,12 @@ class SSE(nn.Module):
         self.W_o = nn.Linear(H * dh, d_model, bias=False)
         if self.shared:
             r = min(lora_rank, d_model, H * c)
-            self.lora_qA = nn.Linear(d_model, r, bias=False); self.lora_qB = nn.Linear(r, H * c, bias=False)
-            self.lora_kA = nn.Linear(d_model, r, bias=False); self.lora_kB = nn.Linear(r, H * c, bias=False)
-            nn.init.zeros_(self.lora_qB.weight); nn.init.zeros_(self.lora_kB.weight)
+            self.lora_qA = nn.Linear(d_model, r, bias=False)
+            self.lora_qB = nn.Linear(r, H * c, bias=False)
+            self.lora_kA = nn.Linear(d_model, r, bias=False)
+            self.lora_kB = nn.Linear(r, H * c, bias=False)
+            nn.init.zeros_(self.lora_qB.weight)
+            nn.init.zeros_(self.lora_kB.weight)
         self._aux = None
 
     def _gates(self, x):
@@ -62,10 +65,13 @@ class SSE(nn.Module):
         C = 64
         pad = (-L) % C
         if pad:
-            qe = F.pad(qe, (0, 0, 0, 0, 0, pad)); ke = F.pad(ke, (0, 0, 0, 0, 0, pad))
+            qe = F.pad(qe, (0, 0, 0, 0, 0, pad))
+            ke = F.pad(ke, (0, 0, 0, 0, 0, pad))
             vv = F.pad(vv, (0, 0, 0, 0, 0, pad))
         n = (L + pad) // C
-        qc = qe.view(B, n, C, H, c); kc = ke.view(B, n, C, H, c); vc = vv.view(B, n, C, H, dh)
+        qc = qe.view(B, n, C, H, c)
+        kc = ke.view(B, n, C, H, c)
+        vc = vv.view(B, n, C, H, dh)
         Gc = torch.einsum('bnihf,bnjhf->bnhij', qc, kc)
         causal = torch.tril(torch.ones(C, C, device=qe.device, dtype=qe.dtype))
         o_intra = torch.einsum('bnhij,bnjhd->bnihd', Gc * causal, vc)

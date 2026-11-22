@@ -104,11 +104,11 @@ from typing import Literal
 
 import numpy as np
 import torch
-
 from zoology.config import DataSegmentConfig
+from zoology.data.utils import DataSegment
+
 from chromatic_recall.data.graph_chi import verify_construction
 from chromatic_recall.data.graph_recall import _distinct_per_row, demand_bounds, realized_graph
-from zoology.data.utils import DataSegment
 
 #: Bump when the DRAW SEQUENCE or the token layout changes. Participates in the on-disk cache key.
 PRESENCE_RECALL_GEN_VERSION = 1
@@ -314,10 +314,10 @@ def build_episodes(
     key_idx, label, planned = _emit(rng, num_examples, demand, s, pi, positive_rate)
     event_pos = _place(rng, num_examples, s, input_seq_len, min_separation)
     key_token = key_pool[key_idx]
-    meta = dict(construction="presence", demand=demand, keys_per_sequence=s,
-                positive_rate=positive_rate, pi_seed=pi_seed, min_separation=min_separation,
-                input_seq_len=input_seq_len, vocab_size=vocab_size, split=split,
-                pi=[int(x) for x in pi], pi_hash=pi_hash(pi))
+    meta = {"construction": "presence", "demand": demand, "keys_per_sequence": s,
+                "positive_rate": positive_rate, "pi_seed": pi_seed, "min_separation": min_separation,
+                "input_seq_len": input_seq_len, "vocab_size": vocab_size, "split": split,
+                "pi": [int(x) for x in pi], "pi_hash": pi_hash(pi)}
     return PresenceEpisodes(key_token=key_token, event_pos=event_pos, label=label, planned=planned,
                             groups=key_token[:, None, :], key_pool=key_pool, pi=pi, meta=meta)
 
@@ -427,9 +427,9 @@ def presence_recall(
     # closed-form family is `complete` and the solved chi must be K. Because the drawn subset varies,
     # a segment with too few examples genuinely realizes less than that -- and it is refused here,
     # on the dataset path, rather than discovered later as an unexplained curve.
-    verify_construction("complete", dict(demand=demand), dict(
-        lower=marks["graph_demand_lower"], upper=marks["graph_demand_upper"],
-        exact=marks["graph_demand_exact"], method=marks["graph_demand_method"]))
+    verify_construction("complete", {"demand": demand}, {
+        "lower": marks["graph_demand_lower"], "upper": marks["graph_demand_upper"],
+        "exact": marks["graph_demand_exact"], "method": marks["graph_demand_method"]})
 
     slices = {}
     if include_slices:

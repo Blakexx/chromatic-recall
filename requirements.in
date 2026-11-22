@@ -1,0 +1,15 @@
+# chromatic-recall's environment (MODULE.bazel's `environment.python` tag `recall_env`): the tasks' stack on CPU torch, and
+# the packages upstream zoology imports (config, data utils); zoology itself is pinned by commit beside the lock (the tag's
+# `packages`). Compiled with `uv pip compile requirements.in --python-version 3.11 --generate-hashes
+# --index-strategy unsafe-best-match --extra-index-url https://download.pytorch.org/whl/cpu -o requirements.lock`.
+torch==2.14.1
+numpy==2.2.6
+pydantic==2.14.4
+wandb
+pandas
+tqdm
+einops
+ruff==0.14.10
+# the build backend the pinned package builds with, against this environment (`isolated_builds = False`)
+setuptools
+wheel

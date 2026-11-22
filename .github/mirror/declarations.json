@@ -1,0 +1,25 @@
+{
+  "public": "Blakexx/chromatic-recall",
+  "agent_files": false,
+  "ships": [
+    ".bazeliskrc",
+    ".bazelrc",
+    ".bazelversion",
+    ".githooks",
+    ".github",
+    ".gitignore",
+    "BUILD.bazel",
+    "MODULE.bazel",
+    "MODULE.bazel.lock",
+    "README.md",
+    "bazel",
+    "pyproject.toml",
+    "requirements.in",
+    "requirements.lock",
+    "chromatic_recall"
+  ],
+  "private": [
+    ".github/workflows/mirror.yml"
+  ],
+  "allow": {}
+}

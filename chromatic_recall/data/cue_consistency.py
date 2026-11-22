@@ -97,7 +97,6 @@ from typing import Literal
 
 import numpy as np
 import torch
-
 from zoology.config import DataSegmentConfig
 from zoology.data.utils import DataSegment
 
@@ -199,7 +198,7 @@ def _validate(*, vocab_size, input_seq_len, num_kv_pairs, key_digits, cue_digits
         raise ValueError(
             f"digit_vocab={P} < groups={G}: cue tuples are made distinct across groups by giving "
             "cue slot 0 a distinct digit per group, which needs at least G digit values.")
-    if q < D and P < m:
+    if q < D and m > P:
         raise ValueError(
             f"digit_vocab={P} < matches_per_cue={m}: the m members of a group are separated by "
             "distinct digits in the first HIDDEN slot, which needs at least m digit values.")
@@ -309,10 +308,10 @@ def build_episodes(
     else:
         write_perm = np.arange(D)[None, :].repeat(n, axis=0)
 
-    meta = dict(key_digits=D, cue_digits=q, num_kv_pairs=kv, matches_per_cue=m, groups=G,
-                digit_vocab=P, slot_consistency=slot_consistency, match_resolution=match_resolution,
-                stride=stride, context_size=context, query_space=space, power_a=power_a,
-                input_seq_len=input_seq_len, vocab_size=vocab_size)
+    meta = {"key_digits": D, "cue_digits": q, "num_kv_pairs": kv, "matches_per_cue": m, "groups": G,
+                "digit_vocab": P, "slot_consistency": slot_consistency, "match_resolution": match_resolution,
+                "stride": stride, "context_size": context, "query_space": space, "power_a": power_a,
+                "input_seq_len": input_seq_len, "vocab_size": vocab_size}
     return CueEpisodes(digits=digits, values=values, context_order=context_order,
                        write_perm=write_perm, cue=cue, target_item=target_item,
                        group_of_item=group_of_item, digit_tokens=digit_tokens, meta=meta)

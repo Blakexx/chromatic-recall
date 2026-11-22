@@ -1,5 +1,11 @@
+# the environment and tools are the graph's; nothing local lives in the checkout
 .venv/
-__pycache__/
-*.pt
-*.egg-info/
 .upstream-zoology/
+__pycache__/
+*.pyc
+*.egg-info/
+*.pt
+.ruff_cache/
+
+# Bazel output links (.bazelrc: --symlink_prefix=.bazel/)
+/.bazel/

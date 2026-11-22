@@ -253,7 +253,7 @@ def _k_colorable(adj, k, budget):
             nb = color[adj[v] & (color >= 0)]
             s = len(np.unique(nb)) if nb.size else 0
             if s > sat:
-                sat, best_v, best = s, v, set(int(x) for x in nb)
+                sat, best_v, best = s, v, {int(x) for x in nb}
         for c in range(min(used + 1, k)):
             if c in best:
                 continue
@@ -276,10 +276,10 @@ def solve_chi(adj: np.ndarray, node_budget: int = DEFAULT_NODE_BUDGET) -> dict:
     """chi of the graph given by a dense boolean adjacency matrix. See the module docstring."""
     n = adj.shape[0]
     if n == 0:
-        return dict(lower=0, upper=0, exact=True, method="empty", clique=[], coloring=[])
+        return {"lower": 0, "upper": 0, "exact": True, "method": "empty", "clique": [], "coloring": []}
     if not adj.any():
-        return dict(lower=1, upper=1, exact=True, method="edgeless", clique=[0],
-                    coloring=[0] * n)
+        return {"lower": 1, "upper": 1, "exact": True, "method": "edgeless", "clique": [0],
+                    "coloring": [0] * n}
 
     for name, fn in (("disjoint_cliques", _as_disjoint_cliques),
                      ("complete_multipartite", _as_complete_multipartite)):
@@ -289,8 +289,8 @@ def solve_chi(adj: np.ndarray, node_budget: int = DEFAULT_NODE_BUDGET) -> dict:
             clique = _greedy_clique(adj, np.argsort(-adj.sum(1))[:8])
             assert _check_coloring(adj, color) == chi
             _check_clique(adj, clique)
-            return dict(lower=chi, upper=chi, exact=True, method=name,
-                        clique=sorted(int(v) for v in clique[:chi]), coloring=color.tolist())
+            return {"lower": chi, "upper": chi, "exact": True, "method": name,
+                        "clique": sorted(int(v) for v in clique[:chi]), "coloring": color.tolist()}
 
     # The CHORDAL rung, taken on the FALSE-TWIN QUOTIENT rather than on the graph itself. A
     # `graph_recall.overlap` cell with `keys_per_class > 1` is an interval graph with each vertex
@@ -320,9 +320,9 @@ def solve_chi(adj: np.ndarray, node_budget: int = DEFAULT_NODE_BUDGET) -> dict:
         lifted = [int(rep[v]) for v in best]
         _check_clique(adj, lifted)
         if len(lifted) == chi:
-            return dict(lower=chi, upper=chi, exact=True,
-                        method="chordal" if len(rep) == n else "chordal_quotient",
-                        clique=sorted(lifted), coloring=color.tolist())
+            return {"lower": chi, "upper": chi, "exact": True,
+                        "method": "chordal" if len(rep) == n else "chordal_quotient",
+                        "clique": sorted(lifted), "coloring": color.tolist()}
 
     # --- general case: certified bounds, then try to close the gap exactly
     clique = _greedy_clique(adj, np.argsort(-adj.sum(1))[:16])
@@ -344,8 +344,8 @@ def solve_chi(adj: np.ndarray, node_budget: int = DEFAULT_NODE_BUDGET) -> dict:
             break
         lower, method = k + 1, "exact_branch_and_bound"
         k += 1
-    return dict(lower=int(lower), upper=int(upper), exact=bool(lower == upper), method=method,
-                clique=sorted(int(v) for v in clique), coloring=best_color.tolist())
+    return {"lower": int(lower), "upper": int(upper), "exact": bool(lower == upper), "method": method,
+                "clique": sorted(int(v) for v in clique), "coloring": best_color.tolist()}
 
 
 class DemandMismatch(ValueError):

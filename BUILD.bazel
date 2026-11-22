@@ -1,0 +1,58 @@
+"""chromatic-recall's root package: its checks and gate (the tracked tree beside them: chromatic_recall/ holds no BUILD
+file, so its files are this package's)."""
+
+load("//bazel:defs.bzl", "recall_run", "tree_part", "tree_test")
+
+exports_files(["requirements.lock"])
+
+#: this package's part of the tree, and the whole tree
+tree_part()
+
+filegroup(
+    name = "tree",
+    srcs = [
+        ":tracked",
+        "//bazel:tracked",
+    ],
+)
+
+#: fsla's rule set, over the tasks, the SSE mixer, the checkpoint hook and the tests (`analysis/` is zoology's plotting
+#: code, carried as it was: not linted here)
+tree_test(
+    name = "ruff",
+    size = "small",
+    cmd = ["ruff", "check", "--select", "E,F,UP,B,SIM,I,C4", "--line-length", "127", "--target-version", "py310",
+           "chromatic_recall/__init__.py", "chromatic_recall/best_checkpoint.py", "chromatic_recall/data",
+           "chromatic_recall/mixers", "chromatic_recall/test_tasks.py"],
+    data = [":tree"],
+)
+
+#: the task modules' generation checks, against zoology: each task builds a small segment through zoology's
+#: `DataSegmentConfig`, deterministic in its seed, its union graph's chi the construction's, certified
+tree_test(
+    name = "tasks",
+    size = "small",
+    cmd = ["python3", "-m", "unittest", "chromatic_recall.test_tasks"],
+    data = [":tree"],
+)
+
+tree_test(
+    name = "mirror_declarations",
+    size = "small",
+    cmd = ["python3", "-m", "fsla_devtools.mirror", "--check"],
+    data = [":tree"],
+    git = True,
+)
+
+#: THE GATE: every check this workspace holds; the commit hook runs it (.githooks/pre-commit)
+test_suite(
+    name = "gate",
+    tests = [
+        ":mirror_declarations",
+        ":ruff",
+        ":tasks",
+    ],
+)
+
+#: the environment's interpreter in the checkout: `bazel run //:recall_python -- -m chromatic_recall.test_tasks`
+recall_run(name = "recall_python")
