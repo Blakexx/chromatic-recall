@@ -1,0 +1,33 @@
+chromatic-recall
+Copyright 2026 Blake Bottum
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+-------------------------------------------------------------------------------
+THIRD-PARTY
+
+The files under chromatic_recall/analysis/ are derived from zoology
+(https://github.com/HazyResearch/zoology, Apache License 2.0), the Hazy Research
+group's language-model synthetics library (Arora, Eyuboglu, Timalsina, Johnson,
+Poli, Zou, Rudra, Re and contributors), from its `zoology/analysis/` directory at
+commit 1ad20d193b6113cae1e8f3c655c300d7b4b3f4bb. They are kept with the git
+history of their changes by Simran Arora, Sabri Eyuboglu and others:
+
+    chromatic_recall/analysis/__init__.py
+    chromatic_recall/analysis/capacity/mqar_fact_capacity.py
+    chromatic_recall/analysis/capacity/mqar_repro_plots.py
+    chromatic_recall/analysis/mqar_plotting_example.py
+    chromatic_recall/analysis/paper/based_paper/based_figure1.py
+    chromatic_recall/analysis/paper/based_paper/based_wall_clock.py
+    chromatic_recall/analysis/paper/sabri/01-25_num_kv.py
+    chromatic_recall/analysis/paper/sabri/01-26_tradeoff.py
+    chromatic_recall/analysis/paper/sabri/01-27_traeoff.py
+    chromatic_recall/analysis/paper/zoology_paper/mqar_d_model.py
+    chromatic_recall/analysis/paper/zoology_paper/mqar_taylor.py
+    chromatic_recall/analysis/paper/zoology_paper/mqar_taylor_kv.py
+    chromatic_recall/analysis/paper/zoology_paper/num_kv.py
+    chromatic_recall/analysis/paper/zoology_paper/zoology_figure2.py
+    chromatic_recall/analysis/utils.py
+
+The package imports zoology as a library (DataSegmentConfig, DataSegment); it is
+not redistributed here.

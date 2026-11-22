@@ -71,6 +71,63 @@ class GraphChi(unittest.TestCase):
         self.assertEqual((got["lower"], got["upper"]), (3, 3))
 
 
+class Launch(unittest.TestCase):
+    """Our additions around upstream's trainer, on CPU (upstream's LanguageModel builds its embeddings on cuda, so a
+    whole run is not a graph test): the best checkpoint, the model stats and the forward-FLOPs probe."""
+
+    def test_save_best_keeps_only_improvements(self):
+        import os
+        import tempfile
+        from types import SimpleNamespace
+
+        import torch
+
+        from chromatic_recall.best_checkpoint import save_best
+
+        trainer = SimpleNamespace(model=torch.nn.Linear(4, 4))
+        with tempfile.TemporaryDirectory() as tmp:
+            os.environ["BEST_CKPT_PATH"] = os.path.join(tmp, "sub", "best.pt")
+            try:
+                self.assertTrue(save_best(trainer, {"valid/accuracy": 0.5}, 0))
+                self.assertFalse(save_best(trainer, {"valid/accuracy": 0.4}, 1))
+                self.assertTrue(save_best(trainer, {"valid/accuracy": 0.6}, 2))
+                saved = torch.load(os.environ["BEST_CKPT_PATH"], map_location="cpu")
+            finally:
+                del os.environ["BEST_CKPT_PATH"]
+        self.assertEqual((saved["epoch"], saved["valid_accuracy"]), (2, 0.6))
+        self.assertFalse(save_best(trainer, {"valid/accuracy": 0.9}, 3))  # inactive without BEST_CKPT_PATH
+
+    def test_model_stats_and_flops(self):
+        import torch
+        from zoology.config import DataConfig
+
+        from chromatic_recall import launch
+
+        class Tiny(torch.nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.lin = torch.nn.Linear(8, 8)
+
+            def forward(self, x):
+                return self.lin(x.float().unsqueeze(-1).expand(*x.shape, 8))
+
+            def state_size(self, sequence_length=None):
+                return 8
+
+        seg = presence_recall.PresenceRecallConfig(num_examples=8, input_seq_len=64, vocab_size=64, demand=4)
+        config = SimpleConfig(DataConfig(train_configs=[seg], test_configs=[seg], batch_size=4))
+        model = Tiny()
+        self.assertEqual(launch.model_stats(model, config), {"num_parameters": 72, "state_size": 8})
+        flops = launch.forward_flops(model, config)
+        self.assertEqual((flops["batch"], flops["seq_len"]), (4, 64))
+        self.assertGreater(flops["forward_flops"], 0)
+
+
+class SimpleConfig:
+    def __init__(self, data):
+        self.data = data
+
+
 class Imports(unittest.TestCase):
     def test_every_module_imports(self):
         import importlib

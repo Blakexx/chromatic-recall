@@ -55,8 +55,10 @@ git config core.hooksPath .githooks                  # pre-commit: tripwire + ga
 ```
 
 `requirements.lock` is compiled with `uv pip compile requirements.in --python-version 3.11 --generate-hashes`;
-`MODULE.bazel` pins upstream zoology (plus its `install-all-packages` change: upstream's `setup.py` installs only the
-top-level package, so a plain install lacks `zoology.data`).
+`MODULE.bazel` and `pyproject.toml` pin the same zoology commit: the clean fork's `fsla-pins` (upstream main plus the
+topic branches our runs need; upstream's `setup.py` alone installs only the top-level package).
+`chromatic_recall.launch` is zoology's launcher with our additions as code around it: the best-by-validation checkpoint
+(`BEST_CKPT_PATH`) and the `MODEL_STATS_JSON` / `FLOPS_JSON` stdout lines.
 
 `experiments/` configs from the June 2026 RoLA work live in the git history only (they target mixers that have been
 removed); the June result files are not in this repository.

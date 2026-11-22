@@ -11,8 +11,8 @@ requires-python = ">=3.9"
 dependencies = [
     "numpy",
     "torch",
-    # upstream zoology as a library: DataSegmentConfig / DataSegment. Pinned (2026-03-21 main, "simplify install").
-    "zoology @ git+https://github.com/HazyResearch/zoology.git@1ad20d193b6113cae1e8f3c655c300d7b4b3f4bb",
+    # upstream zoology as a library (DataSegmentConfig / DataSegment): the clean fork's `fsla-pins`, the same pin as MODULE.bazel
+    "zoology @ git+https://github.com/Blakexx/fsla-zoology@8befca418e90ae0bf6fe45fb892d8eae885169f2",
 ]
 
 [project.optional-dependencies]
