@@ -23,7 +23,8 @@ tree_test(
     size = "small",
     cmd = ["ruff", "check", "--select", "E,F,UP,B,SIM,I,C4", "--line-length", "127", "--target-version", "py310",
            "chromatic_recall/__init__.py", "chromatic_recall/best_checkpoint.py", "chromatic_recall/data", "chromatic_recall/launch.py",
-           "chromatic_recall/mixers", "chromatic_recall/test_tasks.py"],
+           "chromatic_recall/mixers", "chromatic_recall/test_tasks.py", "chromatic_recall/test_cue_consistency.py",
+           "chromatic_recall/test_graph_recall.py", "chromatic_recall/test_presence_recall.py"],
     data = [":tree"],
 )
 
@@ -33,6 +34,15 @@ tree_test(
     name = "tasks",
     size = "small",
     cmd = ["python3", "-m", "unittest", "chromatic_recall.test_tasks"],
+    data = [":tree"],
+)
+
+#: the generators' gates (graph, presence, cue-consistency: their stamps, contracts, determinism, solver) and the task checks,
+#: under pytest on CPU
+tree_test(
+    name = "pytest",
+    size = "medium",
+    cmd = ["python3", "-m", "pytest", "-q", "-p", "no:cacheprovider", "chromatic_recall"],
     data = [":tree"],
 )
 
@@ -49,6 +59,7 @@ test_suite(
     name = "gate",
     tests = [
         ":mirror_declarations",
+        ":pytest",
         ":ruff",
         ":tasks",
     ],
