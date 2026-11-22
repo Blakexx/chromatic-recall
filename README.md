@@ -43,16 +43,20 @@ data = DataConfig(
 
 or, standalone, `PresenceRecallConfig(...).build(seed=0)` returns a zoology `DataSegment`.
 
-## Install
+## Build and test (Bazel first)
+
+The environment (CPU torch, numpy, upstream zoology pinned by commit) and every check are graph targets, on
+[fsla-devtools](https://github.com/Blakexx/fsla-devtools)' module; run Bazel through the pinned `bazelisk`:
 
 ```
-pip install .          # pulls upstream zoology at a pinned commit
-pip install ".[analysis]"
+bazel test //:gate                                   # ruff, the task generation checks, the mirror declarations
+bazel run //:recall_python -- -m chromatic_recall.test_tasks
+git config core.hooksPath .githooks                  # pre-commit: tripwire + gate; pre-push: tripwire over the range
 ```
+
+`requirements.lock` is compiled with `uv pip compile requirements.in --python-version 3.11 --generate-hashes`;
+`MODULE.bazel` pins upstream zoology (plus its `install-all-packages` change: upstream's `setup.py` installs only the
+top-level package, so a plain install lacks `zoology.data`).
 
 `experiments/` configs from the June 2026 RoLA work live in the git history only (they target mixers that have been
 removed); the June result files are not in this repository.
-
-Note: upstream zoology's `setup.py` at the pinned commit installs only the top-level `zoology` package, so a plain
-(non-editable) install lacks `zoology.data`; use an editable install of a zoology checkout, or a zoology that carries
-the `install-all-packages` change.
