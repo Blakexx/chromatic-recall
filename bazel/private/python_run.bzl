@@ -14,9 +14,9 @@ exec "$venv/bin/python" "$@"
 
 def _python_run_impl(ctx):
     script = ctx.actions.declare_file(ctx.label.name + ".sh")
-    mark, env = environment(ctx)
-    ctx.actions.write(script, _PYTHON_RUN.format(venv = venv_line(mark)), is_executable = True)
-    return [DefaultInfo(executable = script, runfiles = ctx.runfiles(files = env))]
+    env = environment(ctx)
+    ctx.actions.write(script, _PYTHON_RUN.format(venv = venv_line(env)), is_executable = True)
+    return [DefaultInfo(executable = script, runfiles = env.runfiles)]
 
 python_run = rule(
     implementation = _python_run_impl,

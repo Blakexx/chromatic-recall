@@ -11,6 +11,3 @@ tqdm
 einops
 ruff==0.14.10
 pytest
-# the build backend the pinned package builds with, against this environment (`isolated_builds = False`)
-setuptools
-wheel

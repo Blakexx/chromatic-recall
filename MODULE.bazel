@@ -10,7 +10,7 @@ bazel_dep(name = "bazel_skylib", version = "1.9.2")
 bazel_dep(name = "fsla_devtools", version = "0.1.0")
 git_override(
     module_name = "fsla_devtools",
-    commit = "6781f2a752a4a95ce7566fd2b05942e0c27ffcb1",
+    commit = "5709a37056cbd161234b923ad158b3e3e046bf95",
     remote = "https://github.com/Blakexx/fsla-devtools.git",
 )
 
@@ -22,11 +22,12 @@ python = use_extension("@rules_python//python/extensions:python.bzl", "python")
 python.toolchain(python_version = "3.11")
 use_repo(python, "python_3_11_x86_64-unknown-linux-gnu")
 
-#: THE ENVIRONMENT (fsla-devtools' environment extension): the pinned uv; `recall_env`, the tasks' stack (CPU torch,
-#: numpy, the packages upstream zoology imports) with upstream zoology pinned by commit beside the lock; the tracked tree.
+#: THE ENVIRONMENT (fsla-devtools' environment extension): the pinned uv, which compiles the lock; `recall_env`, composed
+#: in the graph: the tasks' stack (CPU torch, numpy, the packages upstream zoology imports), every locked wheel one
+#: repository (the hub below), and upstream zoology pinned by commit beside the lock; the tracked tree.
 #: zoology's own setup.py installs only its top-level package (and torchvision-free imports, the head_first fla calls and
 #: the determinism fixes are upstream gaps too), so the pin is the clean fork's `fsla-pins` merge commit: upstream main plus
-#: the topic branches fsla's runs need, one hash.
+#: the topic branches fsla's runs need, one hash -- its `zoology/` tree, linked into the environment file by file.
 environment = use_extension("@fsla_devtools//bazel:extensions.bzl", "environment")
 environment.pinned(
     name = "uv",
@@ -36,15 +37,33 @@ environment.pinned(
 environment.python(
     name = "recall_env",
     interpreter = "@python_3_11_x86_64-unknown-linux-gnu//:python",
-    #: zoology's build imports setuptools from the environment
-    isolated_builds = False,
-    index = "https://download.pytorch.org/whl/cpu",
     lock = "//:requirements.lock",
-    packages = [
-        "zoology @ git+https://github.com/Blakexx/fsla-zoology@8befca418e90ae0bf6fe45fb892d8eae885169f2",
-    ],
-    uv = "@uv//:uv",
-    uv_pin = "@fsla_devtools//pins:uv_pin.json",
+    packages = ["@zoology//:package"],
+    requirements = "@recall_pypi//:requirements.bzl",
 )
 environment.tree(name = "recall_tree")
 use_repo(environment, "recall_env", "recall_tree", "uv")
+
+#: every locked wheel, one repository each, fetched by Bazel's downloader against the lock's hashes and held once in the
+#: shared repository cache; torch from the CPU index (only it serves the lock's `+cpu` wheels); namespace packages as
+#: their wheels ship them, every wheel's files merged by the environment (fsla-devtools' `py_environment`)
+pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")
+pip.parse(
+    enable_implicit_namespace_pkgs = True,
+    extra_pip_args = ["--extra-index-url", "https://download.pytorch.org/whl/cpu"],
+    hub_name = "recall_pypi",
+    python_version = "3.11",
+    requirements_lock = "//:requirements.lock",
+)
+use_repo(pip, "recall_pypi")
+
+#: upstream zoology at the fork's pinned commit, a download by digest: its `zoology/` package
+http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+
+http_archive(
+    name = "zoology",
+    build_file_content = 'filegroup(name = "package", srcs = glob(["zoology/**"]), visibility = ["//visibility:public"])\n',
+    sha256 = "9641e1a8b8661b41972227ef9b34c8dd885ce950373772c7505ebe907ee645ff",
+    strip_prefix = "fsla-zoology-8befca418e90ae0bf6fe45fb892d8eae885169f2",
+    urls = ["https://github.com/Blakexx/fsla-zoology/archive/8befca418e90ae0bf6fe45fb892d8eae885169f2.tar.gz"],
+)
