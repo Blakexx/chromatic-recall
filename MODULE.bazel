@@ -14,6 +14,14 @@ git_override(
     remote = "https://github.com/Blakexx/fsla-devtools.git",
 )
 
+#: the graph's actions' interpreter (fsla-devtools' `python` tag's `interpreter`): rules_python's hermetic CPython at the
+#: environments' version (fsla-devtools' uv_pin.json's 3.11), a download by digest
+bazel_dep(name = "rules_python", version = "2.4.6")
+
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(python_version = "3.11")
+use_repo(python, "python_3_11_x86_64-unknown-linux-gnu")
+
 #: THE ENVIRONMENT (fsla-devtools' environment extension): the pinned uv; `recall_env`, the tasks' stack (CPU torch,
 #: numpy, the packages upstream zoology imports) with upstream zoology pinned by commit beside the lock; the tracked tree.
 #: zoology's own setup.py installs only its top-level package (and torchvision-free imports, the head_first fla calls and
@@ -27,6 +35,7 @@ environment.pinned(
 )
 environment.python(
     name = "recall_env",
+    interpreter = "@python_3_11_x86_64-unknown-linux-gnu//:python",
     #: zoology's build imports setuptools from the environment
     isolated_builds = False,
     index = "https://download.pytorch.org/whl/cpu",
