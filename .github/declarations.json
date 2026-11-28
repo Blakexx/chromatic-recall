@@ -1,5 +1,4 @@
 {
-  "public": "Blakexx/chromatic-recall",
   "agent_files": false,
   "ships": [
     ".bazeliskrc",
@@ -19,9 +18,6 @@
     "requirements.in",
     "requirements.lock",
     "chromatic_recall"
-  ],
-  "private": [
-    ".github/workflows/mirror.yml"
   ],
   "allow": {}
 }

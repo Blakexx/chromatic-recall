@@ -49,7 +49,7 @@ The environment (CPU torch, numpy, upstream zoology pinned by commit) and every 
 [fsla-devtools](https://github.com/Blakexx/fsla-devtools)' module; run Bazel through the pinned `bazelisk`:
 
 ```
-bazel test //:gate                                   # ruff, the task generation checks, the mirror declarations
+bazel test //:gate                                   # ruff, the task generation checks, the declarations, the hermetic check
 bazel run //:recall_python -- -m chromatic_recall.test_tasks
 git config core.hooksPath .githooks                  # pre-commit: tripwire + gate; pre-push: tripwire over the range
 ```

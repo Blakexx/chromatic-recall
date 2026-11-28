@@ -1,6 +1,8 @@
 """chromatic-recall's root package: its checks and gate (the tracked tree beside them: chromatic_recall/ holds no BUILD
 file, so its files are this package's)."""
 
+load("@fsla_devtools//bazel:hermetic.bzl", "hermetic_test")
+load("@recall_env//:flags.bzl", "VENV")
 load("//bazel:defs.bzl", "recall_run", "tree_part", "tree_test")
 
 exports_files(["requirements.lock"])
@@ -46,19 +48,37 @@ tree_test(
     data = [":tree"],
 )
 
+#: every tracked path declared (`.github/declarations.json`, fsla-devtools' `fsla_devtools.mirror`), which the tripwire
+#: reads at commit and push
 tree_test(
-    name = "mirror_declarations",
+    name = "declarations",
     size = "small",
     cmd = ["python3", "-m", "fsla_devtools.mirror", "--check"],
     data = [":tree"],
     git = True,
 )
 
+#: THE HERMETIC CHECK (fsla-devtools' `hermetic_test`): the gate's checks and the run read whole -- no machine path, no
+#: machine tool but fsla-devtools' default allowlist's -- with the lockfile, `.bazelrc` and the repository rules' Starlark
+hermetic_test(
+    name = "hermetic",
+    size = "small",
+    targets = [
+        ":declarations",
+        ":pytest",
+        ":recall_python",
+        ":ruff",
+        ":tasks",
+    ],
+    venv = VENV,
+)
+
 #: THE GATE: every check this workspace holds; the commit hook runs it (.githooks/pre-commit)
 test_suite(
     name = "gate",
     tests = [
-        ":mirror_declarations",
+        ":hermetic",
+        ":declarations",
         ":pytest",
         ":ruff",
         ":tasks",
