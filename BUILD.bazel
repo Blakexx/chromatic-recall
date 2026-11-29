@@ -66,7 +66,8 @@ starlark_layout_test(
 )
 
 #: THE HERMETIC CHECK (fsla-devtools' `hermetic_test`): the gate's checks and the run read whole -- no machine path, no
-#: machine tool but fsla-devtools' default allowlist's -- with the lockfile, `.bazelrc` and the repository rules' Starlark
+#: machine tool but fsla-devtools' default allowlist's -- with the lockfile, `.bazelrc` and the repository rules' Starlark;
+#: and the hermetic sandbox `.bazelrc` turns on: its flags, its mounts, every opt-out
 hermetic_test(
     name = "hermetic",
     size = "small",
@@ -78,6 +79,7 @@ hermetic_test(
         ":starlark_layout",
         ":tasks",
     ],
+    sandbox = True,
     venv = VENV,
 )
 
