@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # chromatic-recall's commit gate, in the tree: `core.hooksPath` points a checkout here (per worktree). It runs the
-# content checks over the staged diff (`fsla_devtools.tripwire --staged`, through the front door, so the
-# machine's fsla-devtools checkout), then `bazel test //:gate` on the commit as git will write it
+# content checks over the staged diff (`fsla_devtools.tripwire --staged`, through the front door, from the
+# pinned fsla-devtools), then `bazel test //:gate` on the commit as git will write it
 # (`fsla_devtools.graph.front_door`'s `commit_gate`, every FSLA repository's).
 set -euo pipefail
 root="$(git rev-parse --show-toplevel)"

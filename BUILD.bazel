@@ -1,7 +1,7 @@
 """chromatic-recall's root package: its checks and gate (the tracked tree beside them: chromatic_recall/ holds no BUILD
 file, so its files are this package's)."""
 
-load("@fsla_devtools//bazel:defs.bzl", "hermetic_test", "starlark_layout_test")
+load("@fsla_devtools//bazel:defs.bzl", "hermetic_test", "starlark_layout_test", "stub_test")
 load("@recall_env//:flags.bzl", "VENV")
 load("//bazel:defs.bzl", "recall_run", "tree_part", "tree_test")
 
@@ -58,6 +58,13 @@ tree_test(
     git = True,
 )
 
+#: THE FRONT DOOR STUB (`bazel/bazel`) is fsla-devtools' own file, byte for byte: the pinned commit's
+stub_test(
+    name = "stub",
+    size = "small",
+    stub = "//bazel:bazel",
+)
+
 #: THE STARLARK LAYOUT LINT (fsla-devtools' `starlark_layout_test`): this tree's .bzl keep the standard layout
 starlark_layout_test(
     name = "starlark_layout",
@@ -77,6 +84,7 @@ hermetic_test(
         ":recall_python",
         ":ruff",
         ":starlark_layout",
+        ":stub",
         ":tasks",
     ],
     sandbox = True,
@@ -92,6 +100,7 @@ test_suite(
         ":pytest",
         ":ruff",
         ":starlark_layout",
+        ":stub",
         ":tasks",
     ],
 )
